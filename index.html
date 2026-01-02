@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JAXWAVE</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Global Styles */
+body{
+  margin:0;
+  font-family:'Montserrat',sans-serif;
+  background: linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+  color:#fff;
+}
+
+header{
+  text-align:center;
+  font-size:38px;
+  letter-spacing:4px;
+  padding:25px;
+  color:#0ff;
+  text-shadow: 0 0 10px #0ff, 0 0 20px #0ff, 0 0 30px #0ff;
+}
+
+.screen{display:none;padding:20px;}
+.active{display:block;}
+
+/* Inputs */
+input,textarea{
+  width:100%;
+  padding:14px;
+  margin:10px 0;
+  border-radius:30px;
+  border: 2px solid #0ff;
+  background: rgba(0,0,0,0.5);
+  color:#fff;
+  font-size:16px;
+  outline:none;
+  box-shadow: 0 0 10px #0ff inset;
+}
+
+/* Buttons */
+button{
+  background:#0ff;
+  border:none;
+  padding:14px 30px;
+  border-radius:30px;
+  font-weight:bold;
+  cursor:pointer;
+  color:#000;
+  box-shadow: 0 0 20px #0ff, 0 0 40px #0ff;
+  transition: 0.2s;
+}
+button:hover{
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 0 30px #0ff, 0 0 50px #0ff, 0 0 60px #0ff inset;
+  animation: pulse 1s infinite alternate;
+}
+@keyframes pulse{
+  0% { box-shadow:0 0 20px #0ff,0 0 40px #0ff; }
+  100% { box-shadow:0 0 40px #0ff,0 0 80px #0ff; }
+}
+
+/* Message text */
+.message{
+  margin-top:10px;
+  color:#ff4;
+  font-size:14px;
+}
+
+/* Navigation */
+.nav{
+  display:flex;
+  justify-content:space-around;
+  background:#111;
+  padding:10px;
+}
+.nav button{
+  font-size:14px;
+  box-shadow: 0 0 15px #0ff;
+}
+
+/* Profile box */
+.profile-box{
+  background: rgba(0,0,0,0.6);
+  padding:20px;
+  border-radius:20px;
+  text-align:center;
+  box-shadow: 0 0 20px #0ff,0 0 40px #0ff inset;
+  transition:0.3s;
+}
+.profile-box:hover{
+  box-shadow: 0 0 40px #0ff,0 0 80px #0ff inset;
+}
+
+/* Feed posts */
+.feed{
+  text-align:center;
+  opacity:.9;
+}
+.feed .post{
+  background: rgba(0,0,0,0.5);
+  padding:15px;
+  margin-bottom:15px;
+  border-radius:15px;
+  box-shadow: 0 0 10px #0ff;
+  transition: transform 0.2s;
+}
+.feed .post:hover{
+  transform: scale(1.02);
+  box-shadow:0 0 20px #0ff,0 0 40px #0ff;
+}
+
+</style>
+</head>
+<body>
+
+<header>JAXWAVE</header>
+
+<!-- SIGN IN -->
+<div id="signin" class="screen active">
+  <h2>Sign In</h2>
+  <input id="email" placeholder="email@gmail.com">
+  <input id="password" type="password" placeholder="Password">
+  <button onclick="startVerification()">Continue</button>
+  <p id="signinMsg" class="message"></p>
+</div>
+
+<!-- VERIFY -->
+<div id="verify" class="screen">
+  <h2>Email Verification</h2>
+  <p class="message" style="color:#0ff;">Verification code sent</p>
+  <p><strong id="codeDisplay"></strong></p>
+  <input id="codeInput" placeholder="Enter code">
+  <button onclick="verifyCode()">Verify</button>
+  <p id="verifyMsg" class="message"></p>
+</div>
+
+<!-- USERNAME -->
+<div id="usernameScreen" class="screen">
+  <h2>Welcome</h2>
+  <p>Do you want this as your username?</p>
+  <input id="username">
+  <button onclick="finishSignup()">Yes</button>
+</div>
+
+<!-- APP -->
+<div id="app" class="screen">
+  <div class="nav">
+    <button onclick="show('feed')">Feed</button>
+    <button onclick="show('profile')">Profile</button>
+    <button onclick="show('upload')">Upload</button>
+  </div>
+
+  <div id="feed" class="screen active feed">
+    <h3>No posts yet</h3>
+  </div>
+
+  <div id="profile" class="screen">
+    <div class="profile-box">
+      <h3 id="profileName"></h3>
+      <textarea placeholder="Bio"></textarea>
+      <input type="file" accept="image/*">
+    </div>
+  </div>
+
+  <div id="upload" class="screen">
+    <input type="file" accept="video/*,audio/*">
+    <button>Upload</button>
+  </div>
+</div>
+
+<script>
+let verificationCode = "";
+let userEmail = "";
+
+function show(id){
+  document.querySelectorAll('#app .screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// Sign in and verification logic
+function startVerification(){
+  const email = document.getElementById("email").value;
+  const pass = document.getElementById("password").value;
+  const msg = document.getElementById("signinMsg");
+
+  if(!email.endsWith("@gmail.com")){
+    msg.textContent="Email must end with @gmail.com";
+    return;
+  }
+
+  if(!/[A-Z]/.test(pass) || !/[a-z]/.test(pass) || !/\d/.test(pass) || pass.length<=3){
+    msg.textContent="Password must have 1 uppercase, 1 lowercase, 1 number, and be longer than 3 letters";
+    return;
+  }
+
+  userEmail = email;
+  verificationCode = Math.floor(100000 + Math.random()*900000).toString();
+  document.getElementById("codeDisplay").textContent = "Code: " + verificationCode;
+
+  switchScreen("verify");
+}
+
+function verifyCode(){
+  const input = document.getElementById("codeInput").value;
+  if(input !== verificationCode){
+    document.getElementById("verifyMsg").textContent="Incorrect code";
+    return;
+  }
+
+  const name = userEmail.split("@")[0];
+  document.getElementById("username").value = name;
+  switchScreen("usernameScreen");
+}
+
+function finishSignup(){
+  document.getElementById("profileName").textContent = document.getElementById("username").value;
+  switchScreen("app");
+}
+
+function switchScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+</script>
+
+</body>
+</html>
